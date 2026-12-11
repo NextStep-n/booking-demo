@@ -242,13 +242,13 @@
 const CONFIG = {
   businessName: "Студия маникюра «Демо»",
   address: "ул. Примерная, 10",
-  currency: "zł",
+  currency: "BYN",
   services: [
-    { id: "mani",     name: "Маникюр без покрытия",  duration: 60,  price: 80,  color: "#F1E4E8", light: true },
-    { id: "mani_gel", name: "Маникюр + гель-лак",    duration: 90,  price: 130, color: "#B3124F" },
-    { id: "pedi",     name: "Педикюр",               duration: 90,  price: 140, color: "#E3A99A" },
-    { id: "ext",      name: "Наращивание ногтей",    duration: 150, price: 200, color: "#6E2A55" },
-    { id: "design",   name: "Дизайн к любой услуге", duration: 30,  price: 30,  color: "#C9A46A" },
+    { id: "mani",     name: "Маникюр без покрытия",  duration: 60,  price: 35,  color: "#F1E4E8", light: true },
+    { id: "mani_gel", name: "Маникюр + гель-лак",    duration: 90,  price: 55, color: "#B3124F" },
+    { id: "pedi",     name: "Педикюр",               duration: 90,  price: 65, color: "#E3A99A" },
+    { id: "ext",      name: "Наращивание ногтей",    duration: 150, price: 90, color: "#6E2A55" },
+    { id: "design",   name: "Дизайн к любой услуге", duration: 30,  price: 15,  color: "#C9A46A" },
   ],
   // График по умолчанию (мастер меняет его в приложении). 0 = вс, 1 = пн ... 6 = сб
   defaultWeek: {
@@ -271,7 +271,7 @@ const WD_FULL = ["воскресенье", "понедельник", "вторн
 const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const MONTHS_NOM = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
-const KEY_BOOK = "demo-bookings-v2", KEY_SCHED = "demo-schedule-v2";
+const KEY_BOOK = "demo-bookings-v3", KEY_SCHED = "demo-schedule-v3";
 
 /* ---------- утилиты ---------- */
 const pad = n => String(n).padStart(2, "0");
@@ -346,7 +346,7 @@ function seedDemo() {
       bookings.push({
         id: Math.random().toString(36).slice(2), serviceId: s.id, duration: s.duration, price: s.price,
         date: d, time: pick(slots), name: pick(names),
-        phone: "+48 5" + Math.floor(10 + Math.random() * 89) + " " + Math.floor(100 + Math.random() * 899) + " " + Math.floor(100 + Math.random() * 899),
+        phone: "+375 " + ["29", "33", "44", "25"][Math.floor(Math.random() * 4)] + " " + Math.floor(100 + Math.random() * 899) + "-" + Math.floor(10 + Math.random() * 89) + "-" + Math.floor(10 + Math.random() * 89),
         comment: pick(notes), mine: false,
       });
     }
@@ -523,7 +523,7 @@ function renderClient() {
         <input id="name" autocomplete="given-name" maxlength="50" value="${esc(state.name)}" placeholder="Как к вам обращаться">
         <div class="err">Напишите имя.</div></label>
       <label class="field" id="fPhone"><span>Телефон</span>
-        <input id="phone" type="tel" autocomplete="tel" inputmode="tel" value="${esc(state.phone)}" placeholder="+48 …">
+        <input id="phone" type="tel" autocomplete="tel" inputmode="tel" value="${esc(state.phone)}" placeholder="+375 …">
         <div class="err">Номер слишком короткий — проверьте цифры.</div></label>
       <label class="field"><span>Комментарий для мастера</span>
         <textarea id="comment" rows="2" maxlength="200" placeholder="Необязательно: пожелания к дизайну, длине…">${esc(state.comment)}</textarea></label>`;
