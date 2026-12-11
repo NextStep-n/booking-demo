@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Запись — Студия маникюра «Демо»</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #FBF4F6;
+    --ink: #2A1022;
+    --lacquer: #B3124F;
+    --lacquer-deep: #8E0C3E;
+    --milk: #F3DCE4;
+    --mauve: #7E5E71;
+    --line: #EBD5DE;
+    --white: #FFFFFF;
+    --radius-big: 22px;
+    --radius-chip: 999px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); color: var(--ink); }
+  body {
+    font: 400 16px/1.5 "Manrope", system-ui, sans-serif;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--lacquer); outline-offset: 3px;
+  }
+  .app { max-width: 520px; margin: 0 auto; padding: 20px 20px 140px; }
+
+  /* Шапка */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .brand-name { font: 600 15px/1.3 "Unbounded", sans-serif; }
+  .brand-addr { font-size: 13px; color: var(--mauve); }
+  .link-btn {
+    font-size: 14px; font-weight: 700; color: var(--lacquer);
+    padding: 8px 14px; border: 1.5px solid var(--line); border-radius: var(--radius-chip);
+    white-space: nowrap;
+  }
+  .link-btn .count {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px;
+    background: var(--lacquer); color: var(--white); border-radius: 10px; font-size: 12px;
+  }
+
+  h1 {
+    font: 600 30px/1.1 "Unbounded", sans-serif;
+    letter-spacing: -0.02em; margin: 28px 0 6px;
+  }
+  .lead { color: var(--mauve); margin-bottom: 22px; }
+
+  /* Шаги */
+  .steps { display: flex; gap: 6px; margin-top: 22px; }
+  .steps span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); transition: background .3s; }
+  .steps span.on { background: var(--lacquer); }
+
+  /* Ноготь-образец лака */
+  .nail {
+    position: relative; flex: none; width: 32px; height: 44px;
+    border-radius: 50% 50% 42% 42% / 42% 42% 22% 22%;
+    background: var(--c, var(--lacquer));
+    box-shadow: inset 0 -6px 10px rgba(0,0,0,.12), 0 2px 0 rgba(42,16,34,.06);
+  }
+  .nail::after {
+    content: ""; position: absolute; left: 24%; top: 14%; width: 22%; height: 48%;
+    border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0));
+  }
+  .nail.light { box-shadow: inset 0 0 0 1.5px var(--line), inset 0 -6px 10px rgba(0,0,0,.05); }
+
+  /* Услуги */
+  .services { display: grid; gap: 10px; }
+  .service {
+    display: flex; align-items: center; gap: 16px; width: 100%; text-align: left;
+    padding: 16px 18px; background: var(--white); border-radius: var(--radius-big);
+    border: 1.5px solid transparent; transition: border-color .2s, transform .1s;
+  }
+  .service:active { transform: scale(.985); }
+  .service.sel { border-color: var(--lacquer); }
+  .service-main { flex: 1; min-width: 0; }
+  .service-name { font-weight: 700; }
+  .service-meta { font-size: 14px; color: var(--mauve); }
+  .service-price { font: 600 15px "Unbounded", sans-serif; white-space: nowrap; }
+
+  /* Выбранная услуга (шаги 2–3) */
+  .picked {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+    background: var(--milk); border-radius: var(--radius-big); margin-bottom: 26px;
+  }
+  .picked .nail { width: 26px; height: 36px; }
+  .picked-text { flex: 1; font-size: 15px; }
+  .picked-text b { display: block; }
+  .picked-change { font-size: 14px; font-weight: 700; color: var(--lacquer); }
+
+  h2 { font: 600 17px/1.3 "Unbounded", sans-serif; margin: 0 0 12px; }
+
+  /* Даты */
+  .days {
+    display: flex; gap: 8px; overflow-x: auto; padding: 2px 20px 8px; margin: 0 -20px 22px;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .days::-webkit-scrollbar { display: none; }
+  .day {
+    flex: none; width: 58px; padding: 10px 0 12px; scroll-snap-align: start;
+    border-radius: 18px; background: var(--white); text-align: center;
+    border: 1.5px solid transparent;
+  }
+  .day small { display: block; font-size: 12px; color: var(--mauve); }
+  .day b { display: block; font: 600 20px/1.2 "Unbounded", sans-serif; margin-top: 2px; }
+  .day.sel { background: var(--ink); color: var(--white); }
+  .day.sel small { color: var(--milk); }
+  .day:disabled { background: transparent; border-color: var(--line); opacity: .45; cursor: default; }
+
+  /* Время */
+  .period { font-size: 13px; color: var(--mauve); margin: 4px 0 8px; }
+  .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  .time {
+    padding: 11px 0; border-radius: var(--radius-chip); background: var(--white);
+    font-weight: 700; font-variant-numeric: tabular-nums; border: 1.5px solid transparent;
+  }
+  .time.sel { background: var(--lacquer); color: var(--white); }
+  .empty { padding: 22px; text-align: center; color: var(--mauve); border: 1.5px dashed var(--line); border-radius: var(--radius-big); }
+
+  /* Форма */
+  .field { display: block; margin-bottom: 16px; }
+  .field span { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .field input, .field textarea {
+    width: 100%; padding: 14px 16px; font: inherit; color: var(--ink);
+    background: var(--white); border: 1.5px solid var(--line); border-radius: 16px; resize: none;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--lacquer); outline: none; }
+  .field .err { color: var(--lacquer-deep); font-size: 13px; margin-top: 6px; display: none; }
+  .field.bad input { border-color: var(--lacquer-deep); }
+  .field.bad .err { display: block; }
+
+  /* Нижняя панель */
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(251,244,246,0), var(--paper) 30%);
+  }
+  .bar-inner { max-width: 480px; margin: 0 auto; }
+  .bar-sum { font-size: 14px; color: var(--mauve); text-align: center; margin-bottom: 8px; min-height: 21px; }
+  .cta {
+    width: 100%; padding: 17px; border-radius: 18px;
+    background: var(--lacquer); color: var(--white); font-weight: 700; font-size: 17px;
+    transition: background .2s, opacity .2s;
+  }
+  .cta:hover { background: var(--lacquer-deep); }
+  .cta:disabled { opacity: .35; cursor: default; background: var(--lacquer); }
+  .cta.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); margin-top: 8px; }
+
+  /* Готово */
+  .done { text-align: center; padding-top: 36px; }
+  .done .big-nail {
+    width: 96px; height: 132px; margin: 0 auto 26px; position: relative; overflow: hidden;
+    border-radius: 50% 50% 42% 42% / 42% 42% 22% 22%;
+    background: var(--milk); box-shadow: inset 0 0 0 2px var(--line);
+  }
+  .big-nail .fill {
+    position: absolute; inset: 0; background: var(--c, var(--lacquer));
+    transform-origin: bottom; animation: pour 1.1s cubic-bezier(.3,.7,.2,1) both .15s;
+  }
+  .big-nail::after {
+    content: ""; position: absolute; left: 24%; top: 13%; width: 20%; height: 46%; border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,.8), rgba(255,255,255,0));
+    animation: shine .5s ease both 1.1s;
+  }
+  @keyframes pour { from { transform: scaleY(0); border-radius: 50% 50% 0 0; } to { transform: scaleY(1); } }
+  @keyframes shine { from { opacity: 0; } to { opacity: 1; } }
+  .done h1 { margin-top: 0; }
+  .ticket {
+    text-align: left; background: var(--white); border-radius: var(--radius-big);
+    padding: 6px 18px; margin: 22px 0 10px;
+  }
+  .ticket div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .ticket div:last-child { border-bottom: 0; }
+  .ticket dt { color: var(--mauve); }
+  .ticket dd { font-weight: 700; text-align: right; }
+  .note { font-size: 14px; color: var(--mauve); }
+
+  /* Мои записи */
+  .booking {
+    display: flex; gap: 14px; align-items: center; padding: 16px 18px;
+    background: var(--white); border-radius: var(--radius-big); margin-bottom: 10px;
+  }
+  .booking-main { flex: 1; }
+  .booking-when { font: 600 15px/1.3 "Unbounded", sans-serif; }
+  .booking-what { font-size: 14px; color: var(--mauve); }
+  .cancel-btn { font-size: 14px; font-weight: 700; color: var(--lacquer); padding: 6px 0; }
+
+  .screen { animation: in .25s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .toast {
+    position: fixed; left: 50%; top: 18px; transform: translate(-50%, -150%);
+    background: var(--ink); color: var(--white); padding: 11px 18px; border-radius: 14px;
+    font-size: 14px; z-index: 10; transition: transform .3s;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  @media (max-width: 360px) {
+    h1 { font-size: 25px; }
+    .times { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="bar" id="bar" hidden>
+  <div class="bar-inner">
+    <div class="bar-sum" id="barSum"></div>
+    <button class="cta" id="cta"></button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================== НАСТРОЙКИ МАСТЕРА — меняйте здесь ================== */
+const CONFIG = {
+  businessName: "Студия маникюра «Демо»",
+  address: "ул. Примерная, 10",
+  currency: "zł",
+  services: [
+    { id: "mani",     name: "Маникюр без покрытия",  duration: 60,  price: 80,  color: "#F1E4E8", light: true },
+    { id: "mani_gel", name: "Маникюр + гель-лак",    duration: 90,  price: 130, color: "#B3124F" },
+    { id: "pedi",     name: "Педикюр",               duration: 90,  price: 140, color: "#E3A99A" },
+    { id: "ext",      name: "Наращивание ногтей",    duration: 150, price: 200, color: "#6E2A55" },
+    { id: "design",   name: "Дизайн к любой услуге", duration: 30,  price: 30,  color: "#C9A46A" },
+  ],
+  workDays: [1, 2, 3, 4, 5, 6],      // 0 = воскресенье, 1 = понедельник ... 6 = суббота
+  workStart: "10:00",
+  workEnd: "19:00",
+  breaks: [["13:00", "14:00"]],
+  slotStep: 30,
+  daysAhead: 14,
+  minLeadMinutes: 60,
+  demoBusy: true,                    // показывать часть времени занятым, как у настоящего мастера
+};
+/* ====================================================================== */
+
+const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined
+  ? window.Telegram.WebApp : null;
+const WD = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+const WD_FULL = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const STORE_KEY = "demo-bookings-v1";
+
+const state = { screen: "service", serviceId: null, date: null, time: null, name: "", phone: "", comment: "", last: null };
+
+/* ---------- хранение ---------- */
+let memoryStore = [];
+function loadBookings() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { return memoryStore; }
+}
+function saveBookings(list) {
+  memoryStore = list;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch {}
+}
+
+/* ---------- время ---------- */
+const pad = n => String(n).padStart(2, "0");
+const toMin = hm => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+const toHM = min => pad(Math.floor(min / 60)) + ":" + pad(min % 60);
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const fromIso = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const humanDate = s => { const d = fromIso(s); return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${WD_FULL[d.getDay()]}`; };
+const money = v => `${v}\u00A0${CONFIG.currency}`;
+const service = id => CONFIG.services.find(s => s.id === id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Детерминированные «чужие» записи, чтобы календарь выглядел живым
+function demoBusyFor(dateIso) {
+  if (!CONFIG.demoBusy) return [];
+  let seed = dateIso.split("-").reduce((a, n) => a * 31 + Number(n), 7);
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const busy = [];
+  const start = toMin(CONFIG.workStart), end = toMin(CONFIG.workEnd);
+  const count = 1 + Math.floor(rnd() * 3);
+  for (let i = 0; i < count; i++) {
+    const s = start + Math.floor(rnd() * ((end - start) / 30 - 3)) * 30;
+    busy.push([s, s + (rnd() > .5 ? 90 : 60)]);
+  }
+  return busy;
+}
+
+function freeSlots(dateIso, duration) {
+  const d = fromIso(dateIso);
+  if (!CONFIG.workDays.includes(d.getDay())) return [];
+  const busy = CONFIG.breaks.map(([a, b]) => [toMin(a), toMin(b)]).concat(demoBusyFor(dateIso));
+  loadBookings().filter(b => b.date === dateIso).forEach(b => busy.push([toMin(b.time), toMin(b.time) + b.duration]));
+
+  const now = new Date();
+  const isToday = iso(now) === dateIso;
+  const earliest = isToday ? now.getHours() * 60 + now.getMinutes() + CONFIG.minLeadMinutes : -1;
+  const res = [];
+  for (let t = toMin(CONFIG.workStart); t + duration <= toMin(CONFIG.workEnd); t += CONFIG.slotStep) {
+    if (t < earliest) continue;
+    if (busy.every(([bs, be]) => t + duration <= bs || t >= be)) res.push(toHM(t));
+  }
+  return res;
+}
+
+function nextDays() {
+  const out = [], base = new Date();
+  for (let i = 0; i < CONFIG.daysAhead; i++) {
+    const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+    out.push(iso(d));
+  }
+  return out;
+}
+
+function upcoming() {
+  const nowKey = iso(new Date()) + " " + toHM(new Date().getHours() * 60 + new Date().getMinutes());
+  return loadBookings().filter(b => `${b.date} ${b.time}` > nowKey).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+
+/* ---------- отрисовка ---------- */
+const app = document.getElementById("app");
+const bar = document.getElementById("bar");
+const cta = document.getElementById("cta");
+const barSum = document.getElementById("barSum");
+let ctaAction = null;
+
+function haptic(kind = "select") {
+  if (!tg || !tg.HapticFeedback) return;
+  if (kind === "select") tg.HapticFeedback.selectionChanged();
+  else tg.HapticFeedback.notificationOccurred(kind);
+}
+
+function toast(text) {
+  const el = document.getElementById("toast");
+  el.textContent = text; el.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function setBar(label, sum, enabled, action, ghost) {
+  if (!label) { bar.hidden = true; return; }
+  bar.hidden = false;
+  cta.textContent = label;
+  cta.disabled = !enabled;
+  barSum.textContent = sum || "";
+  ctaAction = action;
+}
+cta.addEventListener("click", () => ctaAction && ctaAction());
+
+function header() {
+  const n = upcoming().length;
+  return `<div class="top">
+    <div><div class="brand-name">${esc(CONFIG.businessName)}</div><div class="brand-addr">${esc(CONFIG.address)}</div></div>
+    <button class="link-btn" data-go="mine">Мои записи${n ? `<span class="count">${n}</span>` : ""}</button>
+  </div>`;
+}
+function steps(k) { return `<div class="steps" aria-label="Шаг ${k} из 3">${[1,2,3].map(i => `<span class="${i <= k ? "on" : ""}"></span>`).join("")}</div>`; }
+function nail(s, extra = "") { return `<span class="nail ${s.light ? "light" : ""} ${extra}" style="--c:${s.color}" aria-hidden="true"></span>`; }
+function picked() {
+  const s = service(state.serviceId);
+  return `<div class="picked">${nail(s)}<div class="picked-text"><b>${esc(s.name)}</b>${s.duration} мин · ${money(s.price)}</div>
+    <button class="picked-change" data-go="service">Изменить</button></div>`;
+}
+
+function render() {
+  const s = state.serviceId && service(state.serviceId);
+  let html = "";
+
+  if (state.screen === "service") {
+    html = `${header()}${steps(1)}
+      <h1>Запись на&nbsp;маникюр</h1>
+      <p class="lead">Выберите услугу — дальше покажем свободное время.</p>
+      <div class="services">${CONFIG.services.map(x => `
+        <button class="service ${x.id === state.serviceId ? "sel" : ""}" data-service="${x.id}">
+          ${nail(x)}
+          <span class="service-main"><span class="service-name">${esc(x.name)}</span><br><span class="service-meta">${x.duration} мин</span></span>
+          <span class="service-price">${money(x.price)}</span>
+        </button>`).join("")}</div>`;
+    setBar(null);
+  }
+
+  else if (state.screen === "time") {
+    const days = nextDays().map(d => ({ d, free: freeSlots(d, s.duration) }));
+    if (!state.date || !days.find(x => x.d === state.date && x.free.length)) {
+      const first = days.find(x => x.free.length); state.date = first ? first.d : null; state.time = null;
+    }
+    const slots = state.date ? freeSlots(state.date, s.duration) : [];
+    const groups = [["Утро", t => toMin(t) < 12 * 60], ["День", t => toMin(t) >= 12 * 60 && toMin(t) < 16 * 60], ["Вечер", t => toMin(t) >= 16 * 60]];
+    html = `${header()}${steps(2)}<h1>Когда удобно?</h1><p class="lead">Показываем только свободное время.</p>
+      ${picked()}
+      <h2>День</h2>
+      <div class="days">${days.map(({ d, free }) => { const dt = fromIso(d); return `
+        <button class="day ${d === state.date ? "sel" : ""}" data-date="${d}" ${free.length ? "" : "disabled"} aria-label="${humanDate(d)}">
+          <small>${WD[dt.getDay()]}</small><b>${dt.getDate()}</b></button>`; }).join("")}</div>
+      <h2>Время</h2>
+      ${slots.length ? groups.map(([label, fn]) => { const g = slots.filter(fn); return g.length ? `
+        <div class="period">${label}</div>
+        <div class="times">${g.map(t => `<button class="time ${t === state.time ? "sel" : ""}" data-time="${t}">${t}</button>`).join("")}</div>` : ""; }).join("")
+        : `<div class="empty">В ближайшие две недели свободного времени нет.</div>`}`;
+    setBar("Продолжить", state.time ? `${humanDate(state.date)}, ${state.time}` : "Выберите время", !!state.time, () => go("contact"));
+  }
+
+  else if (state.screen === "contact") {
+    html = `${header()}${steps(3)}<h1>Ваши контакты</h1><p class="lead">Мастер увидит их вместе с записью.</p>
+      ${picked()}
+      <label class="field" id="fName"><span>Имя</span>
+        <input id="name" autocomplete="given-name" maxlength="50" value="${esc(state.name)}" placeholder="Как к вам обращаться">
+        <div class="err">Напишите имя.</div></label>
+      <label class="field" id="fPhone"><span>Телефон</span>
+        <input id="phone" type="tel" autocomplete="tel" inputmode="tel" value="${esc(state.phone)}" placeholder="+48 …">
+        <div class="err">Номер слишком короткий — проверьте цифры.</div></label>
+      <label class="field"><span>Комментарий для мастера</span>
+        <textarea id="comment" rows="2" maxlength="200" placeholder="Необязательно: пожелания к дизайну, длине…">${esc(state.comment)}</textarea></label>`;
+    setBar("Записаться", `${humanDate(state.date)}, ${state.time} · ${money(s.price)}`, true, submit);
+  }
+
+  else if (state.screen === "done") {
+    const b = state.last, bs = service(b.serviceId);
+    html = `<div class="done">
+      <div class="big-nail" style="--c:${bs.light ? "#E9C9D3" : bs.color}"><div class="fill"></div></div>
+      <h1>Вы записаны</h1>
+      <p class="lead">Ждём вас ${humanDate(b.date)} в ${b.time}.</p>
+      <dl class="ticket">
+        <div><dt>Услуга</dt><dd>${esc(bs.name)}</dd></div>
+        <div><dt>Когда</dt><dd>${humanDate(b.date)}, ${b.time}</dd></div>
+        <div><dt>Длительность</dt><dd>${bs.duration} мин</dd></div>
+        <div><dt>Стоимость</dt><dd>${money(bs.price)}</dd></div>
+        <div><dt>Адрес</dt><dd>${esc(CONFIG.address)}</dd></div>
+      </dl>
+      <p class="note">Напомним о визите за день и за 2 часа. Отменить запись можно в «Моих записях».</p>
+    </div>`;
+    setBar("Готово", "", true, () => { if (tg) tg.close(); else go("service"); });
+  }
+
+  else if (state.screen === "mine") {
+    const list = upcoming();
+    html = `${header()}<h1>Мои записи</h1>
+      ${list.length ? list.map(b => { const bs = service(b.serviceId) || { color: "#B3124F", name: b.serviceName }; return `
+        <div class="booking">${nail(bs)}
+          <div class="booking-main"><div class="booking-when">${humanDate(b.date)}, ${b.time}</div>
+          <div class="booking-what">${esc(bs.name)} · ${money(b.price)}</div></div>
+          <button class="cancel-btn" data-cancel="${b.id}">Отменить</button></div>`; }).join("")
+        : `<div class="empty">Записей пока нет. Выберите услугу и удобное время — это займёт минуту.</div>`}`;
+    setBar("Новая запись", "", true, () => go("service"));
+  }
+
+  app.innerHTML = `<div class="screen">${html}</div>`;
+  syncBackButton();
+}
+
+function go(screen) {
+  if (screen === "contact" && !state.time) return;
+  state.screen = screen;
+  window.scrollTo(0, 0);
+  render();
+}
+
+function back() {
+  const prev = { time: "service", contact: "time", mine: "service", done: "service" }[state.screen];
+  if (prev) go(prev);
+}
+
+function syncBackButton() {
+  if (!tg || !tg.BackButton) return;
+  state.screen === "service" ? tg.BackButton.hide() : tg.BackButton.show();
+}
+
+function submit() {
+  const fName = document.getElementById("fName"), fPhone = document.getElementById("fPhone");
+  state.name = document.getElementById("name").value.trim();
+  state.phone = document.getElementById("phone").value.trim();
+  state.comment = document.getElementById("comment").value.trim();
+  const okName = state.name.length > 0, okPhone = (state.phone.match(/\d/g) || []).length >= 7;
+  fName.classList.toggle("bad", !okName); fPhone.classList.toggle("bad", !okPhone);
+  if (!okName || !okPhone) { haptic("error"); return; }
+
+  const s = service(state.serviceId);
+  if (!freeSlots(state.date, s.duration).includes(state.time)) {
+    haptic("error"); toast("Это время уже заняли — выберите другое"); state.time = null; go("time"); return;
+  }
+  const booking = {
+    id: Date.now().toString(36), serviceId: s.id, serviceName: s.name, duration: s.duration, price: s.price,
+    date: state.date, time: state.time, name: state.name, phone: state.phone, comment: state.comment,
+  };
+  saveBookings(loadBookings().concat(booking));
+  state.last = booking;
+  state.time = null; state.comment = "";
+  haptic("success");
+  go("done");
+}
+
+/* ---------- клики ---------- */
+app.addEventListener("click", e => {
+  const el = e.target.closest("button");
+  if (!el) return;
+  if (el.dataset.service) { state.serviceId = el.dataset.service; state.time = null; haptic(); go("time"); }
+  else if (el.dataset.date) { state.date = el.dataset.date; state.time = null; haptic(); render(); }
+  else if (el.dataset.time) { state.time = el.dataset.time; haptic(); render(); }
+  else if (el.dataset.go) { go(el.dataset.go); }
+  else if (el.dataset.cancel) {
+    saveBookings(loadBookings().filter(b => b.id !== el.dataset.cancel));
+    haptic("warning"); toast("Запись отменена"); render();
+  }
+});
+
+/* ---------- Telegram ---------- */
+if (tg) {
+  tg.ready();
+  tg.expand();
+  try { tg.setHeaderColor("#FBF4F6"); tg.setBackgroundColor("#FBF4F6"); } catch {}
+  if (tg.BackButton) tg.BackButton.onClick(back);
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u && u.first_name) state.name = u.first_name;
+}
+
+render();
+</script>
+</body>
+</html>
